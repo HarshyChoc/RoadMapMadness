@@ -1,0 +1,428 @@
+{
+  "format_id": "roadmap_v1",
+  "format_version": 1,
+  "title": "DSA Patterns (Sample)",
+  "roadmap": {
+    "categories": [
+      {
+        "id": "arrays_hashing",
+        "name": "Arrays & Hashing",
+        "description": "Indexing, frequency maps, prefix sums, and the core patterns that show up everywhere.",
+        "prereq_category_ids": []
+      },
+      {
+        "id": "two_pointers",
+        "name": "Two Pointers",
+        "description": "Shrink windows, partition arrays, and reason about ordered scans.",
+        "prereq_category_ids": ["arrays_hashing"]
+      },
+      {
+        "id": "stack",
+        "name": "Stack",
+        "description": "Monotonic stacks, parsing, and undo-style state.",
+        "prereq_category_ids": ["arrays_hashing"]
+      },
+      {
+        "id": "binary_search",
+        "name": "Binary Search",
+        "description": "Search on index and search on answer; monotonic predicates.",
+        "prereq_category_ids": ["two_pointers"]
+      },
+      {
+        "id": "sliding_window",
+        "name": "Sliding Window",
+        "description": "Maintain a moving subarray with counts and invariants.",
+        "prereq_category_ids": ["two_pointers"]
+      },
+      {
+        "id": "linked_list",
+        "name": "Linked List",
+        "description": "Pointer manipulation, fast/slow, and in-place transforms.",
+        "prereq_category_ids": ["two_pointers"]
+      },
+      {
+        "id": "trees",
+        "name": "Trees",
+        "description": "DFS/BFS, recursion, and tree invariants.",
+        "prereq_category_ids": ["binary_search", "sliding_window", "linked_list", "stack"]
+      },
+      {
+        "id": "tries",
+        "name": "Tries",
+        "description": "Prefix structures for fast lookups and lexicographic problems.",
+        "prereq_category_ids": ["trees"]
+      },
+      {
+        "id": "heap",
+        "name": "Heap / Priority Queue",
+        "description": "Top-k, streaming, and scheduling with a min/max heap.",
+        "prereq_category_ids": ["trees"]
+      },
+      {
+        "id": "backtracking",
+        "name": "Backtracking",
+        "description": "Generate, prune, and search exponential spaces.",
+        "prereq_category_ids": ["trees"]
+      },
+      {
+        "id": "intervals",
+        "name": "Intervals",
+        "description": "Merge, sweep, and schedule intervals with sorting.",
+        "prereq_category_ids": ["heap"]
+      },
+      {
+        "id": "greedy",
+        "name": "Greedy",
+        "description": "Local choices, exchange arguments, and sorting proofs.",
+        "prereq_category_ids": ["heap"]
+      },
+      {
+        "id": "graphs",
+        "name": "Graphs",
+        "description": "BFS/DFS, topo sort, shortest paths, and connectivity.",
+        "prereq_category_ids": ["backtracking"]
+      },
+      {
+        "id": "dp_1d",
+        "name": "1-D DP",
+        "description": "State transitions on an index: take/skip, knapsack-like patterns.",
+        "prereq_category_ids": ["backtracking"]
+      },
+      {
+        "id": "adv_graphs",
+        "name": "Advanced Graphs",
+        "description": "Union-Find, MST, SCC, and higher-leverage graph tooling.",
+        "prereq_category_ids": ["graphs"]
+      },
+      {
+        "id": "dp_2d",
+        "name": "2-D DP",
+        "description": "Grid/string DP, LCS-style tables, and multi-parameter states.",
+        "prereq_category_ids": ["graphs"]
+      },
+      {
+        "id": "bit",
+        "name": "Bit Manipulation",
+        "description": "Masks, XOR tricks, and bitwise reasoning.",
+        "prereq_category_ids": ["dp_1d"]
+      },
+      {
+        "id": "math_geo",
+        "name": "Math & Geometry",
+        "description": "Number theory basics, coordinate geometry, and invariants.",
+        "prereq_category_ids": ["dp_2d", "bit"]
+      }
+    ],
+    "edges": [],
+    "recommended_path": [
+      "arrays_hashing",
+      "two_pointers",
+      "stack",
+      "binary_search",
+      "sliding_window",
+      "linked_list",
+      "trees",
+      "tries",
+      "heap",
+      "intervals",
+      "greedy",
+      "backtracking",
+      "graphs",
+      "adv_graphs",
+      "dp_1d",
+      "dp_2d",
+      "bit",
+      "math_geo"
+    ]
+  },
+  "problems": [
+    {
+      "id": "p_contains_duplicate",
+      "title": "Contains Duplicate",
+      "prompt": "Given an integer array, determine if any value appears at least twice.",
+      "category_id": "arrays_hashing",
+      "difficulty": "Easy",
+      "skills": ["hash set"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Sorting and losing O(n) target unnecessarily"],
+      "answer_format": "Return boolean",
+      "why_this_matters": "Frequency tracking is the backbone of many linear-time solutions."
+    },
+    {
+      "id": "p_two_sum",
+      "title": "Two Sum",
+      "prompt": "Return indices of two numbers that add to target.",
+      "category_id": "arrays_hashing",
+      "difficulty": "Easy",
+      "skills": ["hash map"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Using nested loops (O(n^2)) when a map works"],
+      "answer_format": "Return two indices",
+      "why_this_matters": "Hashing to invert a relationship shows up everywhere."
+    },
+    {
+      "id": "p_group_anagrams",
+      "title": "Group Anagrams",
+      "prompt": "Group strings that are anagrams of each other.",
+      "category_id": "arrays_hashing",
+      "difficulty": "Medium",
+      "skills": ["hashing", "counting"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Using O(k log k) sorting when counting works"],
+      "answer_format": "Return list of groups",
+      "why_this_matters": "Designing canonical keys is a reusable technique."
+    },
+    {
+      "id": "p_valid_palindrome",
+      "title": "Valid Palindrome",
+      "prompt": "Check if a string is a palindrome ignoring non-alphanumerics.",
+      "category_id": "two_pointers",
+      "difficulty": "Easy",
+      "skills": ["two pointers"],
+      "prereq_problem_ids": ["p_contains_duplicate"],
+      "common_mistakes": ["Forgetting to skip punctuation consistently"],
+      "answer_format": "Return boolean",
+      "why_this_matters": "Two pointers is a simple way to enforce symmetry constraints."
+    },
+    {
+      "id": "p_container_with_most_water",
+      "title": "Container With Most Water",
+      "prompt": "Maximize area formed between vertical lines on x-axis.",
+      "category_id": "two_pointers",
+      "difficulty": "Medium",
+      "skills": ["two pointers", "greedy reasoning"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Moving the larger pointer instead of the smaller"],
+      "answer_format": "Return max area",
+      "why_this_matters": "Pointer movement can be justified with a monotonic argument."
+    },
+    {
+      "id": "p_trapping_rain_water",
+      "title": "Trapping Rain Water",
+      "prompt": "Compute how much water is trapped after raining.",
+      "category_id": "two_pointers",
+      "difficulty": "Hard",
+      "skills": ["two pointers", "invariants"],
+      "prereq_problem_ids": ["p_container_with_most_water"],
+      "common_mistakes": ["Mixing leftMax/rightMax updates incorrectly"],
+      "answer_format": "Return total water",
+      "why_this_matters": "Invariants make hard-looking problems linear."
+    },
+    {
+      "id": "p_valid_parentheses",
+      "title": "Valid Parentheses",
+      "prompt": "Determine if the input string has valid open/close bracket ordering.",
+      "category_id": "stack",
+      "difficulty": "Easy",
+      "skills": ["stack"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Not checking for leftovers at the end"],
+      "answer_format": "Return boolean",
+      "why_this_matters": "Stacks model nested structure directly."
+    },
+    {
+      "id": "p_daily_temperatures",
+      "title": "Daily Temperatures",
+      "prompt": "For each day, find how many days until a warmer temperature.",
+      "category_id": "stack",
+      "difficulty": "Medium",
+      "skills": ["monotonic stack"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Re-scanning instead of maintaining a monotonic stack"],
+      "answer_format": "Return array of waits",
+      "why_this_matters": "Monotonic stacks turn nested loops into linear time."
+    },
+    {
+      "id": "p_largest_rectangle_histogram",
+      "title": "Largest Rectangle in Histogram",
+      "prompt": "Find largest rectangle area in a histogram.",
+      "category_id": "stack",
+      "difficulty": "Hard",
+      "skills": ["monotonic stack"],
+      "prereq_problem_ids": ["p_daily_temperatures"],
+      "common_mistakes": ["Forgetting sentinel bars / final flush"],
+      "answer_format": "Return max area",
+      "why_this_matters": "This pattern reappears in matrix and skyline variants."
+    },
+    {
+      "id": "p_search_in_sorted_array",
+      "title": "Binary Search in Sorted Array",
+      "prompt": "Given a sorted array and a target, return the index or -1 if not found.",
+      "category_id": "binary_search",
+      "difficulty": "Easy",
+      "skills": ["binary search"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Off-by-one when updating lo/hi"],
+      "answer_format": "Return index",
+      "why_this_matters": "Binary search is the template for many monotonic problems."
+    },
+    {
+      "id": "p_longest_substring_no_repeat",
+      "title": "Longest Substring Without Repeating Characters",
+      "prompt": "Find the length of the longest substring without repeating characters.",
+      "category_id": "sliding_window",
+      "difficulty": "Medium",
+      "skills": ["sliding window", "hash map"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Moving left pointer too far or not far enough"],
+      "answer_format": "Return length",
+      "why_this_matters": "Maintaining window invariants is a core linear-time pattern."
+    },
+    {
+      "id": "p_reverse_linked_list",
+      "title": "Reverse Linked List",
+      "prompt": "Reverse a singly linked list.",
+      "category_id": "linked_list",
+      "difficulty": "Easy",
+      "skills": ["pointers"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Losing track of the next pointer"],
+      "answer_format": "Return new head",
+      "why_this_matters": "Pointer discipline is required for many in-place transformations."
+    },
+    {
+      "id": "p_max_depth_binary_tree",
+      "title": "Maximum Depth of Binary Tree",
+      "prompt": "Compute the maximum depth of a binary tree.",
+      "category_id": "trees",
+      "difficulty": "Easy",
+      "skills": ["DFS", "recursion"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Confusing depth vs node count"],
+      "answer_format": "Return integer",
+      "why_this_matters": "Tree recursion patterns generalize to many traversal tasks."
+    },
+    {
+      "id": "p_implement_trie",
+      "title": "Implement Trie (Prefix Tree)",
+      "prompt": "Design a trie supporting insert, search, and startsWith.",
+      "category_id": "tries",
+      "difficulty": "Medium",
+      "skills": ["trie", "hash map"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Not marking end-of-word correctly"],
+      "answer_format": "Implement class",
+      "why_this_matters": "Tries model prefixes explicitly, unlocking fast word operations."
+    },
+    {
+      "id": "p_kth_largest",
+      "title": "Kth Largest Element",
+      "prompt": "Find the kth largest element in an unsorted array.",
+      "category_id": "heap",
+      "difficulty": "Medium",
+      "skills": ["heap", "top-k"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Using full sort when a heap is sufficient"],
+      "answer_format": "Return integer",
+      "why_this_matters": "Priority queues are the default tool for streaming top-k."
+    },
+    {
+      "id": "p_merge_intervals",
+      "title": "Merge Intervals",
+      "prompt": "Merge all overlapping intervals.",
+      "category_id": "intervals",
+      "difficulty": "Medium",
+      "skills": ["sorting"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Not handling touching intervals consistently"],
+      "answer_format": "Return merged intervals",
+      "why_this_matters": "Sorting plus a sweep is a widely applicable strategy."
+    },
+    {
+      "id": "p_jump_game",
+      "title": "Jump Game",
+      "prompt": "Determine if you can reach the last index given max jump lengths.",
+      "category_id": "greedy",
+      "difficulty": "Medium",
+      "skills": ["greedy"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Tracking exact path instead of farthest reach"],
+      "answer_format": "Return boolean",
+      "why_this_matters": "Greedy often reduces to maintaining a single best invariant."
+    },
+    {
+      "id": "p_subsets",
+      "title": "Subsets",
+      "prompt": "Return all subsets (the power set) of a list of unique integers.",
+      "category_id": "backtracking",
+      "difficulty": "Medium",
+      "skills": ["backtracking"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Forgetting to backtrack state correctly"],
+      "answer_format": "Return list of lists",
+      "why_this_matters": "Backtracking is the standard template for combinatorial generation."
+    },
+    {
+      "id": "p_number_of_islands",
+      "title": "Number of Islands",
+      "prompt": "Count connected components of 1s in a grid.",
+      "category_id": "graphs",
+      "difficulty": "Medium",
+      "skills": ["DFS", "BFS"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Not marking visited at the right time"],
+      "answer_format": "Return count",
+      "why_this_matters": "Grid traversal is graph traversal with a small wrapper."
+    },
+    {
+      "id": "p_redundant_connection",
+      "title": "Redundant Connection",
+      "prompt": "Given edges forming a graph with a single extra edge, find that edge.",
+      "category_id": "adv_graphs",
+      "difficulty": "Medium",
+      "skills": ["union-find"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Not implementing path compression/union by rank correctly"],
+      "answer_format": "Return edge",
+      "why_this_matters": "Union-Find is a high-leverage tool for connectivity under unions."
+    },
+    {
+      "id": "p_climbing_stairs",
+      "title": "Climbing Stairs",
+      "prompt": "Count the number of ways to reach the top with steps of 1 or 2.",
+      "category_id": "dp_1d",
+      "difficulty": "Easy",
+      "skills": ["DP"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Recomputing subproblems without memoization"],
+      "answer_format": "Return integer",
+      "why_this_matters": "DP is recursion with caching; this is the cleanest starting point."
+    },
+    {
+      "id": "p_unique_paths",
+      "title": "Unique Paths",
+      "prompt": "Count the number of ways to move from top-left to bottom-right in a grid.",
+      "category_id": "dp_2d",
+      "difficulty": "Medium",
+      "skills": ["DP"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Getting base cases wrong at boundaries"],
+      "answer_format": "Return integer",
+      "why_this_matters": "2D DP forces you to define state and transitions precisely."
+    },
+    {
+      "id": "p_single_number",
+      "title": "Single Number",
+      "prompt": "Find the element that appears once when every other appears twice.",
+      "category_id": "bit",
+      "difficulty": "Easy",
+      "skills": ["XOR"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Using extra memory when XOR cancels pairs"],
+      "answer_format": "Return integer",
+      "why_this_matters": "Bitwise operations can encode invariants more cheaply than maps."
+    },
+    {
+      "id": "p_rotate_image",
+      "title": "Rotate Image",
+      "prompt": "Rotate an n x n matrix 90 degrees clockwise in-place.",
+      "category_id": "math_geo",
+      "difficulty": "Medium",
+      "skills": ["geometry", "in-place transform"],
+      "prereq_problem_ids": [],
+      "common_mistakes": ["Indexing mistakes when swapping layers"],
+      "answer_format": "Modify matrix",
+      "why_this_matters": "Coordinate transforms show up in many geometry-heavy tasks."
+    }
+  ]
+}
