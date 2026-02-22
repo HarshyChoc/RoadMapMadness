@@ -26,7 +26,7 @@ function sidebarItem(active: boolean) {
 
 export function HomeShell({}: { initialMode?: "chat" }) {
   const router = useRouter();
-  const [items, setItems] = useState<RoadmapMeta[]>(() => loadRoadmapIndex());
+  const [items, setItems] = useState<RoadmapMeta[]>([]);
   const [selectedId, setSelectedId] = useState<string>("draft");
 
   const [sidebarTab, setSidebarTab] = useState<"roadmaps" | "schema">("roadmaps");
@@ -36,6 +36,12 @@ export function HomeShell({}: { initialMode?: "chat" }) {
   function refresh() {
     setItems(loadRoadmapIndex());
   }
+
+  useEffect(() => {
+    // Hydration-safe load: localStorage is client-only.
+    const raf = window.requestAnimationFrame(() => refresh());
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     // Best-effort refresh when localStorage changes (other tabs).

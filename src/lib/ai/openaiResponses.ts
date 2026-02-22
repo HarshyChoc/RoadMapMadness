@@ -6,6 +6,17 @@ export type OpenAIResponse = {
   id?: string;
   output_text?: string;
   output?: unknown[];
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    total_tokens?: number;
+  };
+};
+
+export type OpenAIUsage = {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
 };
 
 function asObj(x: unknown): Record<string, unknown> | null {
@@ -93,6 +104,13 @@ export function extractFirstFunctionArgs<T = unknown>(resp: OpenAIResponse, fnNa
     if (raw && typeof raw === "object") return raw as T;
   }
   throw new Error(`No function_call output found for ${fnName}`);
+}
+
+export function extractOpenAIUsage(resp: OpenAIResponse): OpenAIUsage {
+  const inTok = typeof resp.usage?.input_tokens === "number" ? resp.usage.input_tokens : 0;
+  const outTok = typeof resp.usage?.output_tokens === "number" ? resp.usage.output_tokens : 0;
+  const total = typeof resp.usage?.total_tokens === "number" ? resp.usage.total_tokens : inTok + outTok;
+  return { input_tokens: Math.max(0, inTok), output_tokens: Math.max(0, outTok), total_tokens: Math.max(0, total) };
 }
 
 export function stableJsonStringify(v: unknown) {

@@ -1,4 +1,18 @@
 export type RoadmapAgentTrace = {
+  models_used?: string[];
+  model_usage?: Array<{
+    provider: "openai" | "gemini";
+    model: string;
+    calls: number;
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+  }>;
+  token_usage?: {
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+  };
   topic_summary: string;
   constraints: {
     timeframe?: string | null;

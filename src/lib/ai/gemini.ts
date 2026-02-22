@@ -16,6 +16,11 @@ export type GeminiGrounding = {
 };
 
 type GenerateContentResponse = {
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    totalTokenCount?: number;
+  };
   candidates?: Array<{
     content?: { parts?: Array<{ text?: string }> };
     groundingMetadata?: {
@@ -23,6 +28,12 @@ type GenerateContentResponse = {
       groundingChunks?: Array<{ web?: { uri?: string; title?: string } }>;
     };
   }>;
+};
+
+export type GeminiUsage = {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
 };
 
 function mustEnv(name: string) {
@@ -61,13 +72,21 @@ function extractGrounding(resp: GenerateContentResponse): GeminiGrounding {
   return { webSearchQueries: queries, sources };
 }
 
+function extractUsage(resp: GenerateContentResponse): GeminiUsage {
+  const inTok = typeof resp.usageMetadata?.promptTokenCount === "number" ? resp.usageMetadata.promptTokenCount : 0;
+  const outTok =
+    typeof resp.usageMetadata?.candidatesTokenCount === "number" ? resp.usageMetadata.candidatesTokenCount : 0;
+  const total = typeof resp.usageMetadata?.totalTokenCount === "number" ? resp.usageMetadata.totalTokenCount : inTok + outTok;
+  return { input_tokens: Math.max(0, inTok), output_tokens: Math.max(0, outTok), total_tokens: Math.max(0, total) };
+}
+
 export async function geminiGenerateContent(opts: {
   model: string;
   contentsText: string;
   systemInstruction?: string;
   tools?: unknown[];
   generationConfig?: Record<string, unknown>;
-}): Promise<{ text: string; grounding: GeminiGrounding; raw: GenerateContentResponse }> {
+}): Promise<{ text: string; grounding: GeminiGrounding; usage: GeminiUsage; raw: GenerateContentResponse }> {
   const apiKey = mustEnv("GEMINI_API_KEY");
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`;
 
@@ -103,7 +122,7 @@ export async function geminiGenerateContent(opts: {
   }
 
   const parsed = (asObj(json) ?? {}) as unknown as GenerateContentResponse;
-  return { text: extractText(parsed), grounding: extractGrounding(parsed), raw: parsed };
+  return { text: extractText(parsed), grounding: extractGrounding(parsed), usage: extractUsage(parsed), raw: parsed };
 }
 
 export function safeJsonParse(text: string): Json {
@@ -113,4 +132,3 @@ export function safeJsonParse(text: string): Json {
     return null;
   }
 }
-

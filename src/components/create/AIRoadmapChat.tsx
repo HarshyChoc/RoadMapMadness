@@ -7,6 +7,7 @@ import { saveRoadmapToLocal, type RoadmapMeta } from "@/lib/roadmap/storage";
 import { saveRoadmapResourcesLocal } from "@/lib/roadmap/resources";
 import type { RoadmapResources } from "@/lib/roadmap/resources";
 import { saveRoadmapTraceLocal, type RoadmapAgentTrace } from "@/lib/roadmap/trace";
+import { GEMINI_RESEARCH_MODELS } from "@/lib/ai/researchModels";
 import {
   clearDraftChat,
   loadDraftChat,
@@ -25,6 +26,7 @@ type GenerateRequest = {
     hoursPerWeek?: number;
     experienceLevel?: string;
     goalProjects?: string[];
+    researchModel?: (typeof GEMINI_RESEARCH_MODELS)[number];
   };
 };
 
@@ -123,6 +125,38 @@ function AgentDetails({ trace, sources }: { trace?: RoadmapAgentTrace; sources?:
               <div className={pill()}>Repairs</div>
               <div className="mt-1 text-white/60">{trace.repairs} validation repair attempt(s)</div>
             </div>
+            {trace.token_usage ? (
+              <div>
+                <div className={pill()}>Token usage</div>
+                <div className="mt-1 text-white/60">
+                  Input {trace.token_usage.input_tokens.toLocaleString()} · Output{" "}
+                  {trace.token_usage.output_tokens.toLocaleString()} · Total {trace.token_usage.total_tokens.toLocaleString()}
+                </div>
+              </div>
+            ) : null}
+            {trace.models_used?.length ? (
+              <div>
+                <div className={pill()}>Models used</div>
+                <ul className="mt-1 list-disc pl-5">
+                  {trace.models_used.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {trace.model_usage?.length ? (
+              <div>
+                <div className={pill()}>Per-model usage</div>
+                <div className="mt-1 space-y-1 text-white/60">
+                  {trace.model_usage.map((m) => (
+                    <div key={`${m.provider}:${m.model}`}>
+                      {m.provider}:{m.model} · {m.calls} call(s) · in {m.input_tokens.toLocaleString()} · out{" "}
+                      {m.output_tokens.toLocaleString()} · total {m.total_tokens.toLocaleString()}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         </Accordion>
       ) : null}
@@ -163,6 +197,7 @@ export function AIRoadmapChat({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [researchModel, setResearchModel] = useState<(typeof GEMINI_RESEARCH_MODELS)[number]>(GEMINI_RESEARCH_MODELS[0]);
 
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -187,9 +222,8 @@ export function AIRoadmapChat({
   }, [messages.length]);
 
   const prefs = useMemo(() => {
-    // Keep the prefs UI minimal for now; user can provide in chat.
-    return undefined as GenerateRequest["prefs"] | undefined;
-  }, []);
+    return { researchModel } as GenerateRequest["prefs"];
+  }, [researchModel]);
 
   async function callGenerate(req: GenerateRequest): Promise<GenerateResponse> {
     const res = await fetch("/api/roadmaps/generate", {
@@ -350,7 +384,24 @@ export function AIRoadmapChat({
         </div>
         <div className="mt-2 flex items-center justify-between gap-3">
           <div className="text-[12px] text-white/45">{error ? `Error: ${error}` : " "}</div>
-          <div className="text-[11px] font-semibold text-white/35">Send: Ctrl+Enter</div>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-[11px] font-semibold text-white/40">
+              <span>Research model</span>
+              <select
+                value={researchModel}
+                onChange={(e) => setResearchModel(e.target.value as (typeof GEMINI_RESEARCH_MODELS)[number])}
+                disabled={busy}
+                className="rounded-lg border border-white/10 bg-black/20 px-2 py-1 text-[11px] text-white/75 outline-none"
+              >
+                {GEMINI_RESEARCH_MODELS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="text-[11px] font-semibold text-white/35">Send: Ctrl+Enter</div>
+          </div>
         </div>
       </div>
     </div>

@@ -26,6 +26,7 @@ export const ProblemSchema = z.object({
   common_mistakes: z.array(z.string().min(1)).default([]),
   answer_format: z.string().default(""),
   why_this_matters: z.string().default(""),
+  how_to_steps: z.array(z.string()).default([]),
 });
 
 // Canonical, domain-agnostic schema: any topic works as long as it fits this shape.

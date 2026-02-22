@@ -449,6 +449,11 @@ export function RoadmapSidebar({
           if (!selectedProblem) return;
           onSetNote(selectedProblem.id, note);
         }}
+        problemResources={
+          selectedProblem
+            ? (resources?.resources ?? []).filter((r) => r.problem_id === selectedProblem.id)
+            : []
+        }
       />
     </aside>
   );

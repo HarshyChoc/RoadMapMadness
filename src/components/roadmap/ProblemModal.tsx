@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { MathyText } from "@/components/roadmap/MathyText";
 import type { Problem, RoadmapData } from "@/lib/roadmap/schema";
+import type { RoadmapResource } from "@/lib/roadmap/resources";
 
 export function ProblemModal({
   open,
@@ -15,6 +16,7 @@ export function ProblemModal({
   note,
   onToggleSolved,
   onSetNote,
+  problemResources,
 }: {
   open: boolean;
   onClose: () => void;
@@ -25,6 +27,7 @@ export function ProblemModal({
   note: string;
   onToggleSolved: () => void;
   onSetNote: (note: string) => void;
+  problemResources?: RoadmapResource[];
 }) {
   useEffect(() => {
     if (!open) return;
@@ -113,6 +116,45 @@ export function ProblemModal({
                 <MathyText text={problem.prompt} />
               </div>
             </section>
+
+            {problem.how_to_steps?.length ? (
+              <section>
+                <div className="text-[10px] font-semibold tracking-wide text-emerald-300/70">How to solve this</div>
+                <ol className="mt-2 list-decimal space-y-2 pl-5 text-[13px] text-white/75">
+                  {problem.how_to_steps.map((step, i) => (
+                    <li key={i} className="leading-relaxed">
+                      <MathyText text={step} />
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+
+            {problemResources?.length ? (
+              <section>
+                <div className="text-[10px] font-semibold tracking-wide text-cyan-300/70">Resources for this problem</div>
+                <div className="mt-2 space-y-2">
+                  {problemResources.slice(0, 4).map((r) => (
+                    <a
+                      key={r.id}
+                      href={r.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-start gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-2 text-[12px] text-white/70 hover:bg-black/15"
+                      title={r.url}
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold">{r.title}</div>
+                        <div className="mt-0.5 text-[11px] text-white/45">{r.why}</div>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/50">
+                        {r.kind}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
             {problem.why_this_matters ? (
               <section>
