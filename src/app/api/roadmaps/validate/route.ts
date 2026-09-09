@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { RoadmapSchema } from "@/lib/roadmap/schema";
 import { validateSemantic } from "@/lib/roadmap/validateSemantic";
+import { readJsonBody, RequestError } from "@/lib/http/jsonBody";
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
+  let body: unknown;
+  try { body = await readJsonBody(req, 1024 * 1024); }
+  catch (error) {
+    return NextResponse.json({ ok: false, error: error instanceof RequestError ? error.message : "Could not read request." }, { status: error instanceof RequestError ? error.status : 400 });
+  }
 
   const parsed = RoadmapSchema.safeParse(body);
   if (!parsed.success) {
@@ -19,4 +23,3 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ ok: true, roadmap: parsed.data });
 }
-

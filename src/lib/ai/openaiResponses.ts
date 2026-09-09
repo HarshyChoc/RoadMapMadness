@@ -40,6 +40,7 @@ export async function openaiResponsesCreate(body: OpenAIResponsesCreateBody): Pr
       "content-type": "application/json",
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
   });
 
   const json: unknown = await res.json().catch(() => null);

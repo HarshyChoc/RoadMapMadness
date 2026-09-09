@@ -1,20 +1,22 @@
 {
-  "name": "calcgrind",
+  "name": "roadmap-madness",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "asciimath-to-latex": "^0.5.1",
     "dagre": "^0.8.5",
     "katex": "^0.16.28",
-    "next": "16.1.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
+    "next": "16.3.4",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
     "react-katex": "^3.1.0",
     "reactflow": "^11.11.4",
     "zod": "^4.3.6"
@@ -27,8 +29,14 @@
     "@types/react-dom": "^19",
     "@types/react-katex": "^3.0.4",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.3.4",
     "tailwindcss": "^4",
+    "tsx": "4.23.13",
     "typescript": "^5"
+  },
+  "license": "MIT",
+  "description": "Local learning maps with prerequisites, practice problems, notes, and progress.",
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

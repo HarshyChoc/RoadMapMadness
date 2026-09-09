@@ -135,7 +135,7 @@ export function RoadmapSidebar({
     .sort();
 
   return (
-    <aside className="h-dvh w-[380px] shrink-0 overflow-y-auto border-l border-white/10 bg-black/15 p-4 backdrop-blur">
+    <aside className="w-full shrink-0 lg:h-dvh lg:w-[380px] lg:overflow-y-auto border-l border-white/10 bg-black/15 p-4 backdrop-blur">
       <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">

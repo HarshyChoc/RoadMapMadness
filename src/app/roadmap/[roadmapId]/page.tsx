@@ -1,7 +1,7 @@
-import { RoadmapLoader } from "@/components/roadmap/RoadmapLoader";
+import { LocalRoadmap } from "@/components/roadmap/LocalRoadmap";
 
 export default async function Page({ params }: { params: Promise<{ roadmapId: string }> }) {
   const { roadmapId } = await params;
-  return <RoadmapLoader roadmapId={roadmapId} />;
+  return <LocalRoadmap roadmapId={roadmapId} />;
 }
 

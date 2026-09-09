@@ -194,6 +194,7 @@ export function AIRoadmapChat({
   onOpenSchema: () => void;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -202,17 +203,19 @@ export function AIRoadmapChat({
   const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (threadId === "draft") setMessages(loadDraftChat());
-    else setMessages(loadRoadmapChat(threadId));
-    setError(null);
-    setInput("");
+    const frame = requestAnimationFrame(() => {
+      setMessages(threadId === "draft" ? loadDraftChat() : loadRoadmapChat(threadId));
+      setLoaded(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [threadId]);
 
   useEffect(() => {
-    // Persist on change.
+    // Never replace a saved conversation with the empty initial render.
+    if (!loaded) return;
     if (threadId === "draft") saveDraftChat(messages);
     else saveRoadmapChat(threadId, messages);
-  }, [threadId, messages]);
+  }, [threadId, messages, loaded]);
 
   useEffect(() => {
     // Scroll to bottom on new messages.

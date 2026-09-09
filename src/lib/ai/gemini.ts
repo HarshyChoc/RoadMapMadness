@@ -108,6 +108,7 @@ export async function geminiGenerateContent(opts: {
       "content-type": "application/json",
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(120_000),
   });
 
   const json: unknown = await res.json().catch(() => null);

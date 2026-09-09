@@ -1,0 +1,87 @@
+{
+  "format_id": "roadmap_v1",
+  "format_version": 1,
+  "title": "Python: First Useful Programs",
+  "roadmap": {
+    "categories": [
+      {
+        "id": "values",
+        "name": "Values & variables",
+        "description": "Use numbers, strings, and names to express an idea.",
+        "prereq_category_ids": []
+      },
+      {
+        "id": "decisions",
+        "name": "Decisions",
+        "description": "Choose behavior with conditions and Boolean expressions.",
+        "prereq_category_ids": [
+          "values"
+        ]
+      },
+      {
+        "id": "functions",
+        "name": "Functions",
+        "description": "Turn a useful operation into reusable code.",
+        "prereq_category_ids": [
+          "decisions"
+        ]
+      }
+    ],
+    "recommended_path": [
+      "values",
+      "decisions",
+      "functions"
+    ]
+  },
+  "problems": [
+    {
+      "id": "minutes",
+      "title": "Minutes to seconds",
+      "prompt": "Create a variable minutes with value 7 and print the equivalent number of seconds.",
+      "category_id": "values",
+      "difficulty": "Easy",
+      "answer_format": "A short Python program",
+      "skills": [
+        "variables",
+        "arithmetic"
+      ],
+      "how_to_steps": [
+        "Store the input in a variable.",
+        "Multiply it by 60.",
+        "Print the result."
+      ]
+    },
+    {
+      "id": "ticket",
+      "title": "Choose a ticket price",
+      "prompt": "Given an integer age, print 5 if age is under 18 and 10 otherwise. Try ages 17 and 18.",
+      "category_id": "decisions",
+      "difficulty": "Easy",
+      "prereq_problem_ids": [
+        "minutes"
+      ],
+      "skills": [
+        "conditionals",
+        "boundary cases"
+      ],
+      "common_mistakes": [
+        "Using <= instead of < changes the price for age 18."
+      ]
+    },
+    {
+      "id": "convert",
+      "title": "A reusable converter",
+      "prompt": "Write minutes_to_seconds(minutes). Return the result and reject negative inputs with ValueError. Show examples for 0, 7, and -1.",
+      "category_id": "functions",
+      "difficulty": "Medium",
+      "prereq_problem_ids": [
+        "ticket"
+      ],
+      "skills": [
+        "functions",
+        "validation"
+      ],
+      "why_this_matters": "Small functions let callers reuse a calculation without copying its implementation."
+    }
+  ]
+}

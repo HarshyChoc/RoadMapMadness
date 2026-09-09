@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { RoadmapData } from "@/lib/roadmap/schema";
 import { emptyProgress, type RoadmapProgress } from "@/lib/roadmap/progress";
 import { deleteRoadmapResearchLocal } from "@/lib/roadmap/research";
@@ -12,6 +13,15 @@ export type RoadmapMeta = {
   format_version: number;
   created_at: string; // ISO
 };
+
+const MetaSchema = z.object({
+  id: z.string(), title: z.string(), format_id: z.string(), format_version: z.number(), created_at: z.string(),
+});
+const ProgressSchema = z.object({
+  solved_problem_ids: z.array(z.string()).catch([]),
+  solved_by_date: z.record(z.string(), z.array(z.string())).catch({}),
+  notes_by_problem: z.record(z.string(), z.string()).catch({}),
+});
 
 const INDEX_KEY = "cg:roadmaps:index";
 
@@ -31,8 +41,9 @@ export function loadRoadmapIndex(): RoadmapMeta[] {
   try {
     const raw = window.localStorage.getItem(INDEX_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw) as RoadmapMeta[];
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item) => { const result = MetaSchema.safeParse(item); return result.success ? [result.data] : []; });
   } catch {
     return [];
   }
@@ -93,14 +104,7 @@ export function loadProgressLocal(roadmapId: string): RoadmapProgress {
   try {
     const raw = window.localStorage.getItem(progressKey(roadmapId));
     if (!raw) return emptyProgress();
-    const parsed = JSON.parse(raw) as RoadmapProgress;
-    if (!parsed || typeof parsed !== "object") return emptyProgress();
-    return {
-      solved_problem_ids: Array.isArray(parsed.solved_problem_ids) ? parsed.solved_problem_ids : [],
-      solved_by_date: parsed.solved_by_date && typeof parsed.solved_by_date === "object" ? parsed.solved_by_date : {},
-      notes_by_problem:
-        parsed.notes_by_problem && typeof parsed.notes_by_problem === "object" ? parsed.notes_by_problem : {},
-    };
+    return ProgressSchema.parse(JSON.parse(raw));
   } catch {
     return emptyProgress();
   }

@@ -101,11 +101,11 @@ export function CalendarStreak({ solvedByDate }: Props) {
       <div className="mt-4 grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-white/10 bg-black/10 p-3">
           <div className="text-[10px] font-semibold tracking-wide text-white/40">Current streak</div>
-          <div className="mt-1 text-[14px] font-semibold text-white/80">{streaks.current} days</div>
+          <div className="mt-1 text-[14px] font-semibold text-white/80">{streaks.current} {streaks.current === 1 ? "day" : "days"}</div>
         </div>
         <div className="rounded-xl border border-white/10 bg-black/10 p-3">
           <div className="text-[10px] font-semibold tracking-wide text-white/40">Best streak</div>
-          <div className="mt-1 text-[14px] font-semibold text-white/80">{streaks.best} days</div>
+          <div className="mt-1 text-[14px] font-semibold text-white/80">{streaks.best} {streaks.best === 1 ? "day" : "days"}</div>
         </div>
       </div>
     </div>

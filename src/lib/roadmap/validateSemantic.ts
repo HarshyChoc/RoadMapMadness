@@ -49,45 +49,32 @@ export function validateSemantic(data: RoadmapData) {
 
   // recommended_path must reference known categories.
   const rec = data.roadmap.recommended_path ?? [];
+  const recSeen = new Set<string>();
   for (const id of rec) {
+    uniqOrThrow("recommended_path category", id, recSeen);
     if (!catIdSet.has(id)) throw new Error(`recommended_path contains unknown category id: ${id}`);
   }
 
-  // Category DAG check (Kahn) using prereq_category_ids.
-  const indeg = new Map<string, number>();
-  const adj = new Map<string, string[]>();
+  assertAcyclic("Category", data.roadmap.categories.map((c) => ({ id: c.id, prerequisites: c.prereq_category_ids })));
+  assertAcyclic("Problem", data.problems.map((p) => ({ id: p.id, prerequisites: p.prereq_problem_ids })));
 
-  for (const c of data.roadmap.categories) {
-    indeg.set(c.id, 0);
-    adj.set(c.id, []);
-  }
-  for (const c of data.roadmap.categories) {
-    for (const pre of c.prereq_category_ids ?? []) {
-      indeg.set(c.id, (indeg.get(c.id) ?? 0) + 1);
-      adj.get(pre)!.push(c.id);
+}
+
+function assertAcyclic(kind: string, nodes: { id: string; prerequisites: string[] }[]) {
+  const indegree = new Map(nodes.map((node) => [node.id, node.prerequisites.length]));
+  const children = new Map(nodes.map((node) => [node.id, [] as string[]]));
+  for (const node of nodes) for (const id of node.prerequisites) children.get(id)!.push(node.id);
+  const queue = nodes.filter((node) => !indegree.get(node.id)).map((node) => node.id);
+  let processed = 0;
+  while (processed < queue.length) {
+    const id = queue[processed++];
+    for (const child of children.get(id)!) {
+      const remaining = indegree.get(child)! - 1;
+      indegree.set(child, remaining);
+      if (remaining === 0) queue.push(child);
     }
   }
-
-  const q: string[] = [];
-  for (const [id, d] of indeg.entries()) if (d === 0) q.push(id);
-
-  let seen = 0;
-  while (q.length) {
-    const cur = q.shift()!;
-    seen++;
-    for (const nxt of adj.get(cur) ?? []) {
-      const nd = (indeg.get(nxt) ?? 0) - 1;
-      indeg.set(nxt, nd);
-      if (nd === 0) q.push(nxt);
-    }
-  }
-
-  if (seen !== data.roadmap.categories.length) {
-    throw new Error("Category graph contains a cycle (must be a DAG)");
-  }
-
-  // Optional sanity: if a problem prereq exists, ensure it's not in the future w.r.t. category unlock order.
-  // (We keep this as a soft rule to avoid rejecting legitimate cross-category prereqs.)
+  if (processed !== nodes.length) throw new Error(`${kind} graph contains a cycle (must be a DAG)`);
 }
 
 export function safeValidateSemantic(data: RoadmapData) {

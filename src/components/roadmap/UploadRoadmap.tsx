@@ -15,6 +15,7 @@ export function UploadRoadmap({ onImported }: { onImported: (meta: RoadmapMeta) 
     setError(null);
     setBusy(true);
     try {
+      if (new TextEncoder().encode(jsonText).length > 1024 * 1024) throw new Error("Roadmap must be 1 MiB or smaller.");
       const parsedJson = JSON.parse(jsonText);
       const parsed = RoadmapSchema.safeParse(parsedJson);
       if (!parsed.success) {
@@ -58,6 +59,11 @@ export function UploadRoadmap({ onImported }: { onImported: (meta: RoadmapMeta) 
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
+            if (f.size > 1024 * 1024) {
+              setError("Roadmap must be 1 MiB or smaller.");
+              e.target.value = "";
+              return;
+            }
             const text = await f.text();
             await importJson(text);
             e.target.value = "";
@@ -68,6 +74,7 @@ export function UploadRoadmap({ onImported }: { onImported: (meta: RoadmapMeta) 
       <div className="mt-4">
         <div className="text-[10px] font-semibold tracking-wide text-white/40">Or paste JSON</div>
         <textarea
+          aria-label="Roadmap JSON"
           className="mt-2 h-36 w-full resize-none rounded-xl border border-white/10 bg-black/10 px-3 py-2 text-[12px] text-white/75 outline-none placeholder:text-white/30 focus:border-white/20"
           placeholder='{"format_id":"roadmap_v1",...}'
           value={raw}

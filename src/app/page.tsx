@@ -1,6 +1,5 @@
-import { HomeShell } from "@/components/home/HomeShell";
+import { RoadmapLibrary } from "@/components/roadmap/RoadmapLibrary";
 
 export default function Page() {
-  return <HomeShell initialMode="chat" />;
+  return <RoadmapLibrary />;
 }
-

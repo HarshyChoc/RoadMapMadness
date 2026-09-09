@@ -3,7 +3,7 @@ import "./globals.css";
 import "katex/dist/katex.min.css";
 
 export const metadata: Metadata = {
-  title: "calcGrind",
+  title: "RoadMap Madness",
   description: "Dynamic learning maps: upload a roadmap JSON and track progress.",
 };
 

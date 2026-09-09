@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { GenerateRequestSchema, generationCacheKey } from "@/lib/ai/request";
 import type { RoadmapData } from "@/lib/roadmap/schema";
 import { RoadmapSchema } from "@/lib/roadmap/schema";
 import { validateSemantic } from "@/lib/roadmap/validateSemantic";
@@ -8,7 +8,6 @@ import {
   extractOutputText,
   extractWebSearchSources,
   openaiResponsesCreate,
-  stableJsonStringify,
 } from "@/lib/ai/openaiResponses";
 import type { RoadmapResources, RoadmapResource, ResourceKind } from "@/lib/roadmap/resources";
 import { geminiGenerateContent, safeJsonParse } from "@/lib/ai/gemini";
@@ -59,26 +58,6 @@ export type GenerateResult =
       };
     };
 
-const GenerateRequestSchema = z.object({
-  messages: z
-    .array(
-      z.object({
-        role: z.enum(["user", "assistant"]),
-        content: z.string().min(1),
-      }),
-    )
-    .min(1)
-    .max(40),
-  prefs: z
-    .object({
-      timeframe: z.string().optional(),
-      hoursPerWeek: z.number().finite().positive().optional(),
-      experienceLevel: z.string().optional(),
-      goalProjects: z.array(z.string()).max(12).optional(),
-      researchModel: z.enum(GEMINI_RESEARCH_MODELS).optional(),
-    })
-    .optional(),
-});
 
 type ClarifyOut = {
   needs_more_info: boolean;
@@ -706,11 +685,10 @@ export async function generateRoadmapFromChat(raw: unknown): Promise<GenerateRes
   const req = GenerateRequestSchema.parse(raw);
   const prefs = req.prefs ?? {};
 
-  const cacheKey = stableJsonStringify({
-    messages: req.messages.map((m) => ({ role: m.role, content: clamp(m.content, 800) })),
-    prefs,
-  });
+  const cacheKey = generationCacheKey(req);
   const now = Date.now();
+  for (const [key, value] of CACHE) if (value.expiresAt <= now) CACHE.delete(key);
+  if (CACHE.size >= 100) CACHE.delete(CACHE.keys().next().value!);
   const cached = CACHE.get(cacheKey);
   if (cached && cached.expiresAt > now) return cached.value;
 

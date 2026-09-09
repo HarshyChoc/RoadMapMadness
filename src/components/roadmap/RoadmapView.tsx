@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import ReactFlow, { Background, Controls, MiniMap, ReactFlowProvider } from "reactflow";
 import "reactflow/dist/style.css";
@@ -9,7 +10,7 @@ import type { RoadmapData } from "@/lib/roadmap/schema";
 import { buildCategoryPrereqMap } from "@/lib/roadmap/validateSemantic";
 import { categoryStats, countSolvedByDifficulty, emptyProgress, toggleSolved } from "@/lib/roadmap/progress";
 import type { RoadmapProgress } from "@/lib/roadmap/progress";
-import { loadProgressLocal, saveProgressLocal } from "@/lib/roadmap/storage";
+import { loadProgressLocal, saveProgressLocal, saveRoadmapToLocal } from "@/lib/roadmap/storage";
 import { layoutCategoriesTB, type CategoryNodeData } from "@/lib/roadmap/layout";
 
 import { CategoryNode } from "@/components/roadmap/CategoryNode";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function RoadmapView({ roadmapId, data, resources }: Props) {
+  const router = useRouter();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(() => data.roadmap.categories[0]?.id ?? "");
   const [progress, setProgress] = useState<RoadmapProgress>(() =>
     roadmapId === "sample" ? emptyProgress() : loadProgressLocal(roadmapId),
@@ -98,10 +100,10 @@ export function RoadmapView({ roadmapId, data, resources }: Props) {
   const totalProblems = problems.length;
 
   return (
-    <div className="h-dvh w-full overflow-hidden bg-[radial-gradient(1200px_700px_at_20%_-10%,rgba(16,185,129,0.16),transparent_60%),radial-gradient(900px_600px_at_90%_10%,rgba(34,211,238,0.12),transparent_60%),linear-gradient(180deg,#06080b,#070a0f_45%,#070b12)]">
-      <div className="flex h-full">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+    <div className="min-h-dvh w-full lg:h-dvh lg:overflow-hidden bg-[radial-gradient(1200px_700px_at_20%_-10%,rgba(16,185,129,0.16),transparent_60%),radial-gradient(900px_600px_at_90%_10%,rgba(34,211,238,0.12),transparent_60%),linear-gradient(180deg,#06080b,#070a0f_45%,#070b12)]">
+      <div className="flex min-h-dvh flex-col lg:h-full lg:flex-row">
+        <div className="flex h-[65dvh] min-h-[420px] min-w-0 flex-col lg:h-auto lg:flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
             <div className="min-w-0">
               <div className="truncate text-[14px] font-semibold tracking-wide text-white/85">
                 {data.title}
@@ -111,7 +113,19 @@ export function RoadmapView({ roadmapId, data, resources }: Props) {
                 {solvedByDiff.Hard}
               </div>
             </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+              {roadmapId === "sample" ? (
+                <button type="button" className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/80"
+                  onClick={() => { const saved = saveRoadmapToLocal(data); saveProgressLocal(saved.id, progress); router.push(`/roadmap/${saved.id}`); }}>
+                  Save a copy
+                </button>
+              ) : null}
+              <button type="button" className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/80"
+                onClick={() => {
+                  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+                  const link = document.createElement("a"); link.href = url; link.download = "roadmap.json"; link.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }}>Export JSON</button>
               <Link
                 className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-white/75 hover:bg-white/10"
                 href="/"

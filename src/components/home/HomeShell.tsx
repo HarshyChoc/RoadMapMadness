@@ -62,7 +62,7 @@ export function HomeShell({}: { initialMode?: "chat" }) {
         <aside className="hidden w-[320px] shrink-0 border-r border-white/10 bg-black/20 p-3 backdrop-blur md:block">
           <div className="flex items-center justify-between gap-2 px-1 py-1">
             <div className="min-w-0">
-              <div className="text-[12px] font-semibold tracking-wide text-white/60">calcGrind</div>
+              <div className="text-[12px] font-semibold tracking-wide text-white/60">RoadMap Madness</div>
               <div className="mt-0.5 text-[11px] text-white/35">Roadmaps as conversations</div>
             </div>
             <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-black/10 p-1">
@@ -244,8 +244,13 @@ export function HomeShell({}: { initialMode?: "chat" }) {
               </div>
             </div>
 
+            <div className="mt-4 rounded-xl border border-white/10 p-3 text-sm text-white/65">
+              AI generation is optional and uses your paid OpenAI and Gemini accounts when enabled.
+              <Link href="/" className="ml-2 underline">Use the local library instead</Link>
+            </div>
             <div className="mt-4 flex min-h-0 flex-1 flex-col">
               <AIRoadmapChat
+                key={selectedId}
                 threadId={selectedId}
                 onRoadmapCreated={(meta) => {
                   refresh();

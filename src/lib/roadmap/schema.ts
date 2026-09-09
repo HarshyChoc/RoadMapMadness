@@ -31,8 +31,8 @@ export const ProblemSchema = z.object({
 
 // Canonical, domain-agnostic schema: any topic works as long as it fits this shape.
 export const RoadmapSchema = z.object({
-  format_id: z.string().default("roadmap_v1"),
-  format_version: z.number().int().default(1),
+  format_id: z.literal("roadmap_v1").default("roadmap_v1"),
+  format_version: z.literal(1).default(1),
 
   title: z.string().min(1),
   target_user: z.unknown().optional(),

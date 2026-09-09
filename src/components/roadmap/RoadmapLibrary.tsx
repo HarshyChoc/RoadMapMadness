@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteRoadmapLocal, loadRoadmapIndex, type RoadmapMeta } from "@/lib/roadmap/storage";
 import { UploadRoadmap } from "@/components/roadmap/UploadRoadmap";
@@ -16,7 +16,12 @@ function fmtDate(iso: string) {
 
 export function RoadmapLibrary() {
   const router = useRouter();
-  const [items, setItems] = useState<RoadmapMeta[]>(() => loadRoadmapIndex());
+  const [items, setItems] = useState<RoadmapMeta[]>([]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setItems(loadRoadmapIndex()));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   function refresh() {
     setItems(loadRoadmapIndex());
@@ -25,13 +30,12 @@ export function RoadmapLibrary() {
   return (
     <div className="min-h-dvh bg-[radial-gradient(1200px_700px_at_15%_-10%,rgba(16,185,129,0.16),transparent_60%),radial-gradient(900px_600px_at_90%_0%,rgba(34,211,238,0.12),transparent_60%),linear-gradient(180deg,#06080b,#070a0f_45%,#070b12)] px-6 py-10 text-white">
       <div className="mx-auto max-w-5xl">
-        <div className="flex items-end justify-between gap-6">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div className="min-w-0">
-            <div className="text-[12px] font-semibold tracking-wide text-white/45">calcGrind</div>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white/90">Dynamic Learning Maps</h1>
+            <div className="text-[12px] font-semibold tracking-wide text-white/45">RoadMap Madness</div>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white/90">Turn a topic into a path.</h1>
             <p className="mt-2 max-w-2xl text-[14px] leading-6 text-white/55">
-              Upload a roadmap JSON that matches the canonical schema. The UI renders the DAG, progress, and streaks
-              without hardcoding the topic.
+              Explore prerequisites, practise one problem at a time, and keep your progress on this device. Start with the sample or import your own JSON. No account or API key needed.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -39,7 +43,7 @@ export function RoadmapLibrary() {
               href="/create"
               className="rounded-2xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-[13px] font-semibold text-emerald-100/90 hover:bg-emerald-300/15"
             >
-              Create with AI
+              Optional AI builder
             </Link>
             <Link
               href="/roadmap/sample"
@@ -127,7 +131,7 @@ export function RoadmapLibrary() {
             </div>
             <div className="rounded-xl border border-white/10 bg-black/10 p-3">
               <div className="font-semibold text-white/70">format_id / format_version</div>
-              <div className="mt-1 text-[11px] text-white/45">Future-proof uploads and migrations.</div>
+              <div className="mt-1 text-[11px] text-white/45">Supported format: roadmap_v1, version 1.</div>
             </div>
           </div>
         </div>
